@@ -17,7 +17,18 @@ instead of a dead terminal.
 
 ## Quickstart (under 2 minutes)
 
-Requires a Rust toolchain (1.88 or newer). No hardware needed.
+The only prerequisite is a Rust toolchain (1.88 or newer). No hardware
+needed.
+
+**1. Install Rust** (skip if `cargo --version` already works in your
+terminal). Download and run rustup from [rustup.rs](https://rustup.rs),
+then open a new terminal and confirm:
+
+```bash
+cargo --version
+```
+
+**2. Clone and run:**
 
 ```bash
 git clone https://github.com/bigjoe420/MCPEdge.git
@@ -37,7 +48,8 @@ clone. Any MCP client can now call:
 - `analyze_crash` - a structured summary of the latest panic
 - `send_command` - write a command, gated by `--allow-write` and an allowlist
 
-To try it from the command line with the MCP Inspector:
+To try it from the command line with the MCP Inspector (this one step
+needs Node.js):
 
 ```bash
 npx @modelcontextprotocol/inspector cargo run -- --simulate
