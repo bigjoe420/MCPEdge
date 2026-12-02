@@ -68,14 +68,39 @@ impl MCPEdgeServer {
 
 #[tool_router]
 impl MCPEdgeServer {
-    /// List the telemetry sources this server is attached to.
+    /// List the serial ports visible to the OS and mark the attached one.
     #[tool(description = "List the serial/UART devices this server can see")]
     async fn list_devices(&self) -> String {
-        format!(
-            "devices:\n  - {}\nwrite access: {}",
-            self.device_label(),
+        let mut out = String::from("devices:\n");
+        match self.kind.as_ref() {
+            SourceKind::Simulated => out.push_str(
+                "  - SIM-ESP32P4 (simulated replay, no hardware attached)\n",
+            ),
+            SourceKind::Serial { path, baud } => {
+                match tokio_serial::available_ports() {
+                    Ok(ports) if ports.is_empty() => {
+                        out.push_str("  (no serial ports visible to the OS)\n");
+                    }
+                    Ok(ports) => {
+                        for p in ports {
+                            let name = p.port_name;
+                            let marker = if name.eq_ignore_ascii_case(path) {
+                                format!("  <- attached at {baud} baud")
+                            } else {
+                                String::new()
+                            };
+                            out.push_str(&format!("  - {name}{marker}\n"));
+                        }
+                    }
+                    Err(e) => out.push_str(&format!("  (enumeration failed: {e})\n")),
+                }
+            }
+        }
+        out.push_str(&format!(
+            "write access: {}",
             if self.allow_write { "enabled" } else { "disabled (read-only)" }
-        )
+        ));
+        out
     }
 
     /// Return the most recent telemetry lines from the rolling window.

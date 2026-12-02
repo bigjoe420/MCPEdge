@@ -1,7 +1,12 @@
 import json, subprocess, sys, threading, time, queue
 
+# Usage: python tools/mcp_smoke.py [--port COM99]   (default: --simulate)
+args = sys.argv[1:]
+server_cmd = [r"C:\Development\MCPEdge\target\debug\mcpedge.exe"] + args if args else \
+             [r"C:\Development\MCPEdge\target\debug\mcpedge.exe", "--simulate", "--allow-write", "--allowlist", "restart"]
+
 proc = subprocess.Popen(
-    [r"C:\Development\MCPEdge\target\debug\mcpedge.exe", "--simulate", "--allow-write", "--allowlist", "restart"],
+    server_cmd,
     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
 
 q = queue.Queue()
@@ -60,7 +65,7 @@ print(r["content"][0]["text"])
 
 r = wait_result(send("tools/call", {"name": "send_command", "arguments": {"command": "restart"}}))
 print("\n--- send_command(restart) ---")
-print(r["content"][0]["text"])
+print(json.dumps(r["content"][0], indent=1)[:300] if r else "(no result; likely no command channel in this mode)")
 
 r = wait_result(send("tools/call", {"name": "send_command", "arguments": {"command": "format_flash"}}))
 print("\n--- send_command(format_flash, off-allowlist) ---")
