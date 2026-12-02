@@ -97,6 +97,14 @@ the fields it found. See `docs/ARCHITECTURE.md` for the module map.
 
 ## Status
 
-Early release. The simulated source and crash analyzer are verified
-end to end; the serial source is written and compiles but needs testing
-against physical hardware. See `DX-NOTES.md` for known gaps.
+Verified end to end on real hardware (2026-12-02): an ESP32-S3 on
+COM5 running the KAST firmware streams `kast: alive` telemetry through
+`read_telemetry`, `send_command` writes through the UART (allowlisted),
+and `list_devices` enumerates and marks the attached port. The crash
+analyzer is verified against the recorded Guru Meditation fixture; a
+live crash capture is the one path still awaiting a firmware panic.
+
+One behavior worth knowing: a firmware that logs on a slow cadence (the
+KAST board prints every 10 seconds) leaves the buffer empty for the
+first few seconds. An empty `read_telemetry` right after startup is
+normal, not a fault.

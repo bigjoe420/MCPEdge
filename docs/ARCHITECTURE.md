@@ -53,8 +53,11 @@ mid-dump still yields whatever fields were captured; every field in
 
 ## Known limits
 
-- `list_devices` reports the configured source, not an enumeration of
-  every port on the machine. Port enumeration is planned once the
-  serial path is tested against hardware.
 - Line framing assumes UTF-8 text output from the firmware, which
   covers ESP-IDF `esp_log` output. Binary protocols are out of scope.
+- A live crash capture through `analyze_crash` is verified against the
+  recorded fixture but not yet against a physical panic; the parser
+  fields are pinned by unit tests either way.
+- The mid-session cable-pull reconnect path is implemented (2 s retry
+  loop) and the missing-port path is verified, but an unplug-and-replug
+  with a live device has not been exercised.
