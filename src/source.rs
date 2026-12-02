@@ -138,6 +138,16 @@ async fn run_simulated(
     }
 }
 
+/// Decode one raw frame from the wire into a telemetry line.
+///
+/// Returns Err if the frame is not valid UTF-8: the caller treats that as
+/// a wire-level read error and walks the reconnect path, matching the
+/// "corrupt input reconnects" hardening rule.
+fn decode_frame(bytes: &[u8]) -> Result<String, std::str::Utf8Error> {
+    let text = std::str::from_utf8(bytes)?;
+    Ok(text.trim_end_matches(['\r', '\n']).to_string())
+}
+
 async fn run_serial(
     path: String,
     baud: u32,
@@ -151,13 +161,22 @@ async fn run_serial(
         ) {
             Ok(port) => {
                 let (reader, mut writer) = tokio::io::split(port);
-                let mut lines = BufReader::new(reader).lines();
+                let mut reader = BufReader::new(reader);
+                let mut frame = Vec::new();
                 loop {
+                    frame.clear();
                     tokio::select! {
-                        line = lines.next_line() => match line {
-                            Ok(Some(text)) => buffer.push(text),
-                            Ok(None) => break, // port closed
-                            Err(_) => break,    // read error: reconnect below
+                        n = tokio::io::AsyncBufReadExt::read_until(
+                            &mut reader, b'\n', &mut frame,
+                        ) => match n {
+                            Ok(0) => break, // port closed
+                            Ok(_) => match decode_frame(&frame) {
+                                Ok(text) => buffer.push(text),
+                                // Corrupt bytes on the wire: same
+                                // handling as any read error.
+                                Err(_) => break,
+                            },
+                            Err(_) => break, // read error: reconnect below
                         },
                         cmd = async { match &mut command_rx {
                             Some(rx) => rx.recv().await,
@@ -210,5 +229,23 @@ mod tests {
         buf.push("a".into());
         buf.push("b".into());
         assert_eq!(buf.snapshot(), "a\nb");
+    }
+
+    #[test]
+    fn decode_frame_strips_crlf() {
+        assert_eq!(decode_frame(b"kast: alive\r\n").unwrap(), "kast: alive");
+        assert_eq!(decode_frame(b"no newline").unwrap(), "no newline");
+        assert_eq!(decode_frame(b"\n").unwrap(), "");
+    }
+
+    #[test]
+    fn decode_frame_rejects_invalid_utf8() {
+        // 0xFF can never appear in UTF-8: must be Err so the caller
+        // walks the reconnect path.
+        assert!(decode_frame(b"\xff\xfe bad frame\n").is_err());
+        // A truncated multi-byte sequence is also invalid.
+        assert!(decode_frame(b"temp: 24.4 \xe2\x82\n").is_err());
+        // Sanity: valid non-ASCII (degree sign) decodes fine.
+        assert_eq!(decode_frame("temp: 24.4 °C\n".as_bytes()).unwrap(), "temp: 24.4 °C");
     }
 }
