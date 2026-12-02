@@ -89,11 +89,48 @@ scans the buffer for ESP-IDF panic markers (Guru Meditation header,
 EXCCAUSE, EXCVADDR, register dump, backtrace, reset reason) and renders
 the fields it found. See `docs/ARCHITECTURE.md` for the module map.
 
+## Inspector UI
+
+If you want a window instead of wiring the server into an agent right
+away, there is a desktop inspector (Tauri v2) that wraps the same four
+tools:
+
+```bash
+cd src-tauri
+cargo run
+```
+
+It defaults to simulation mode; pass the same flags as the headless
+server, for example `cargo run -- --port COM5 --allow-write --allowlist
+restart,status`. The window streams the rolling telemetry buffer live,
+and the right column runs `analyze_crash` on demand and sends
+allowlisted commands. Screenshots below are from the simulated target,
+no hardware attached.
+
+## Screenshots
+
+![Live telemetry from the simulated ESP32-P4 target](docs/screenshots/inspector-live.png)
+
+The inspector in simulation mode. The left pane streams the rolling
+telemetry window exactly as the MCP server sees it: power and sensor
+readings at the top, then a full Guru Meditation panic with the task
+watchdog backtrace (the red line), the register dump, and the reboot
+sequence. No serial monitor, no copy-paste: this is the same buffer
+`read_telemetry` serves to an agent.
+
+![Crash analysis rendered from the telemetry window](docs/screenshots/inspector-crash.png)
+
+Pressing `analyze_crash` scans the window for ESP-IDF panic markers and
+renders the structured result: exception `StoreProhibited`, faulting
+address, PC, the watchdog task that tripped, reset reason, and the raw
+backtrace. On real hardware this turns a wall of panic text into the
+half-dozen fields that actually matter, both for you and for the agent
+holding the context window.
+
 ## Docs
 
 - `docs/ARCHITECTURE.md` - module map and design decisions
 - `DX-NOTES.md` - friction log from the build
-- `VIDEO-SCRIPT.md` - walkthrough script
 
 ## Status
 

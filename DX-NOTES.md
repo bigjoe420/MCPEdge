@@ -33,6 +33,13 @@ Rules:
 
 ## 2. Friction Log (newest first)
 
+### 2026-12-02 : WebView2 renders ~15% larger than the client area, and input coords follow the DOM, not the raster
+- **Observed:** In the Tauri inspector, the DOM reports vw=1180/sw=1180 (no overflow), yet elements rasterize past the window edge and the right column gets clipped. `webview.set_zoom(1.0)` from Rust is a no-op on this host. Chasing the scale with CSS zoom was non-monotonic (0.93 clipped again, 0.867 worked), and the first CSS iteration blocked ALL JavaScript because the page's own CSP meta (`script-src 'self'`) rejects inline event handlers.
+- **Cost:** well over an hour across build cycles, plus three failed screenshot attempts later: synthetic mouse clicks (SetCursorPos + mouse_event) never reached the WebView2 button, likely because SetForegroundWindow no-ops from a non-interactive shell and WebView2 hit-testing does not track the zoom-scaled raster.
+- **Root cause:** Two separate traps. (1) Tauri embeds `ui/dist` at compile time, so HTML edits silently do nothing until you `touch src-tauri/build.rs`. (2) On this machine WebView2's raster scale and the CSS/DOM coordinate space disagree; the stable fix is `document.body.style.zoom = 0.867` as the first script statement, and the CSP needs `'unsafe-inline'` in script-src for any inline handlers.
+- **Fix:** Keep the CSP meta with `script-src 'self' 'unsafe-inline'`, set body zoom to 0.867 (do not retune it; the clipping is non-monotonic), and after any `ui/dist` edit run `touch src-tauri/build.rs && cargo build` in `src-tauri/`. For screenshots, use PrintWindow with PW_RENDERFULLCONTENT (renders the window's own pixels, immune to overlap bleed) and drive UI state through a temporary, clearly marked script injection rather than synthetic input; revert and rebuild before shipping.
+- **Status:** fixed; the zoom quirk is host-specific, so if the window looks clipped on another machine, re-measure instead of copying 0.867 blindly.
+
 ### 2026-12-02 : Xtensa exception-cause tables online do not match ESP32 behavior
 - **Observed:** First smoke run of `analyze_crash` reported `exccause: 29 (Coprocessor3)` for a dump whose panic header read `StoreProhibited`.
 - **Cost:** about 30 minutes including the fixture cross-check and table rewrite.
@@ -63,6 +70,7 @@ Rules:
 | 2026-12-02 | ESP32 crash parsing | 30 min | Pin EXCCAUSE table to a captured dump, not ISA docs |
 | 2026-12-02 | rmcp stdio transport | 20 min | Serve blocks by design; verify with tools/mcp_smoke.py |
 | 2026-12-02 | schemars + rmcp-macros | 15 min | Add schemars as a direct dependency |
+| 2026-12-02 | WebView2 raster/zoom (Tauri) | 60+ min | `touch src-tauri/build.rs` to re-embed HTML; body zoom 0.867; CSP needs 'unsafe-inline' |
 
 ---
 

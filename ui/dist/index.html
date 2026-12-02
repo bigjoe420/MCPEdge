@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MCPEdge Inspector</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' ipc: http://ipc.localhost; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' 'self'; img-src 'self' data:">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --red: #f85149; --orange: #d29922;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI", sans-serif; height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header h1 span { color: var(--accent); }
+  .chip { font-size: 12px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 12px; color: var(--muted); }
+  .chip.on { color: var(--green); border-color: var(--green); }
+  #device { margin-left: auto; font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 360px); gap: 12px; padding: 12px; min-height: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; min-height: 0; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px 6px; }
+  #log { flex: 1; overflow-y: auto; padding: 4px 12px 12px; font-family: Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-all; }
+  #log .warn { color: var(--orange); }
+  #log .err { color: var(--red); }
+  #log .sys { color: var(--accent); }
+  #right { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 340px; }
+  #crash { flex: 1; overflow-y: auto; padding: 0 12px 12px; font-family: Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; }
+  #cmdrow { display: flex; gap: 8px; padding: 12px; }
+  #cmd { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 8px 10px; font-family: Consolas, monospace; }
+  button { background: #1f6feb; border: none; border-radius: 6px; color: #fff; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+  button.ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+  button:hover { filter: brightness(1.15); }
+  #msg { padding: 0 12px 10px; font-size: 12px; color: var(--orange); min-height: 18px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MCPEdge <span>Inspector</span></h1>
+  <div class="chip" id="chip-dev">connecting</div>
+  <div class="chip" id="chip-write">read-only</div>
+  <div id="device"></div>
+</header>
+<main>
+  <section class="panel">
+    <h2>Live telemetry</h2>
+    <div id="diag" style="display:none;color:#8b949e;font-size:11px;padding:0 12px 4px"></div>
+    <div id="log"></div>
+  </section>
+  <div id="right">
+    <section class="panel" style="flex:1">
+      <h2>Crash analysis &nbsp; <button class="ghost" style="padding:2px 10px;font-size:11px" onclick="runCrash()">analyze_crash</button></h2>
+      <div id="crash">Press analyze_crash to scan the window for a panic.</div>
+    </section>
+    <section class="panel">
+      <h2>send_command</h2>
+      <div id="cmdrow">
+        <input id="cmd" placeholder="command (allowlisted)" onkeydown="if(event.key==='Enter')sendCmd()">
+        <button onclick="sendCmd()">Send</button>
+      </div>
+      <div id="msg"></div>
+    </section>
+  </div>
+</main>
+<script>
+// The WebView2 surface on this host renders the page ~15 percent larger
+// than the client area (empirically: elements pass the window edge while
+// innerWidth == clientWidth). Compensate so the layout fits the window.
+document.body.style.zoom = 0.867;
+const { invoke } = window.__TAURI__.core;
+const logEl = document.getElementById('log');
+let seen = 0;
+
+function colorize(line) {
+  const cls = line.startsWith('mcpedge:') ? 'sys'
+    : line.startsWith('W ') || line.includes('warning') ? 'warn'
+    : line.startsWith('E ') || line.includes('Error') ? 'err' : '';
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = line;
+  return div;
+}
+
+async function poll() {
+  try {
+    const res = await invoke('telemetry', { lines: 200 });
+    const lines = res.lines;
+    document.getElementById('diag').textContent = '[vw' + window.innerWidth + ' sw' + document.documentElement.scrollWidth + ' dw' + document.documentElement.clientWidth + '] ' + res.device;
+    document.getElementById('chip-dev').textContent = res.mode;
+    document.getElementById('chip-dev').className = 'chip on';
+    document.getElementById('chip-write').textContent = res.write ? 'writes enabled' : 'read-only';
+    if (res.write) document.getElementById('chip-write').className = 'chip on';
+    if (lines.length) {
+      const frag = document.createDocumentFragment();
+      lines.forEach(l => frag.appendChild(colorize(l)));
+      logEl.appendChild(frag);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  } catch (e) {
+    logEl.textContent = 'invoke failed: ' + e;
+  }
+  setTimeout(poll, 1000);
+}
+
+async function runCrash() {
+  const el = document.getElementById('crash');
+  el.textContent = 'scanning telemetry window...';
+  el.textContent = await invoke('crash_report');
+}
+
+async function sendCmd() {
+  const input = document.getElementById('cmd');
+  const msg = document.getElementById('msg');
+  const command = input.value.trim();
+  if (!command) return;
+  input.value = '';
+  try {
+    msg.style.color = 'var(--green)';
+    msg.textContent = await invoke('send', { command });
+  } catch (e) {
+    msg.style.color = 'var(--red)';
+    msg.textContent = String(e);
+  }
+}
+
+poll();
+</script>
+</body>
+</html>

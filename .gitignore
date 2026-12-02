@@ -18,8 +18,10 @@ secrets.*
 target/
 build/
 dist/
+!ui/dist/
 node_modules/
 src-tauri/target/
+src-tauri/gen/
 __pycache__/
 *.o
 *.elf
@@ -36,6 +38,7 @@ tmp/
 Thumbs.db
 
 # ---- Local asset originals (only processed/derived assets ship) ----
+assets/
 assets/originals/
 
 # Add platform-specific entries below per project.

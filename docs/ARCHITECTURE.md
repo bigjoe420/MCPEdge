@@ -1,6 +1,7 @@
 # Architecture
 
-MCPEdge is one binary with four modules.
+MCPEdge is one binary with four modules, plus an optional desktop
+inspector that wraps the same library.
 
 ## Module map
 
@@ -15,6 +16,12 @@ MCPEdge is one binary with four modules.
 - `src/server.rs` - the four MCP tools and their gating rules.
 - `src/crash.rs` - the ESP-IDF panic parser. Pure functions over a
   string, fully unit tested against a recorded Guru Meditation dump.
+- `src-tauri/` - the optional inspector UI (Tauri v2). A thin window
+  over the same `mcpedge` library: the frontend polls a small Rust
+  command layer that reads the buffer and calls the crash parser, so
+  the UI can never do anything the MCP tools cannot. `ui/dist/` is a
+  single self-contained HTML file embedded at compile time by
+  `src-tauri/build.rs`; editing it requires a rebuild to take effect.
 
 ## Data flow
 
