@@ -1,9 +1,12 @@
 import json, subprocess, sys, threading, time, queue
 
 # Usage: python tools/mcp_smoke.py [--port COM99]   (default: --simulate)
+# Env: MCPEDGE_BIN overrides the server executable path.
+import os
 args = sys.argv[1:]
-server_cmd = [r"C:\Development\MCPEdge\target\debug\mcpedge.exe"] + args if args else \
-             [r"C:\Development\MCPEdge\target\debug\mcpedge.exe", "--simulate", "--allow-write", "--allowlist", "restart"]
+binary = os.environ.get("MCPEDGE_BIN", r"C:\Development\MCPEdge\target\debug\mcpedge.exe")
+server_cmd = [binary] + args if args else \
+             [binary, "--simulate", "--allow-write", "--allowlist", "restart"]
 
 proc = subprocess.Popen(
     server_cmd,

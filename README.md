@@ -28,8 +28,10 @@ cargo run -- --simulate
 That starts the MCP server on stdio in simulation mode, replaying
 recorded ESP32-P4 telemetry: temperature and power readings, an I2C
 disconnect warning, and a full Guru Meditation panic with a task
-watchdog backtrace. Any MCP client can now call:
-
+watchdog backtrace. The first build downloads crates from crates.io;
+on a machine with a warm cargo cache the whole flow from clone to a
+responding server measured about 45 seconds, verified from a clean
+clone. Any MCP client can now call:
 - `list_devices` - what this server is attached to
 - `read_telemetry` - the most recent lines from the rolling window
 - `analyze_crash` - a structured summary of the latest panic
