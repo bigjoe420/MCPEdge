@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "MCP server bridging live ESP32 USB serial telemetry to AI coding agents"
 license = "MIT"
-repository = "https://github.com/bigjoe420/mcpedge"
+repository = "https://github.com/bigjoe420/MCPEdge"
 rust-version = "1.88"
 
 [dependencies]

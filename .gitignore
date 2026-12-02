@@ -39,3 +39,6 @@ Thumbs.db
 assets/originals/
 
 # Add platform-specific entries below per project.
+
+# ---- Owner ruling 2026-12-02: video script stays local, not shipped ----
+VIDEO-SCRIPT.md

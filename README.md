@@ -20,7 +20,7 @@ instead of a dead terminal.
 Requires a Rust toolchain (1.88 or newer). No hardware needed.
 
 ```bash
-git clone https://github.com/bigjoe420/mcpedge.git
+git clone https://github.com/bigjoe420/MCPEdge.git
 cd mcpedge
 cargo run -- --simulate
 ```
