@@ -58,6 +58,6 @@ mid-dump still yields whatever fields were captured; every field in
 - A live crash capture through `analyze_crash` is verified against the
   recorded fixture but not yet against a physical panic; the parser
   fields are pinned by unit tests either way.
-- The mid-session cable-pull reconnect path is implemented (2 s retry
-  loop) and the missing-port path is verified, but an unplug-and-replug
-  with a live device has not been exercised.
+- Cable-pull reconnect is verified on hardware (2026-12-02); the
+  reconnect loop logs through the buffer and resumes on replug with no
+  server restart.

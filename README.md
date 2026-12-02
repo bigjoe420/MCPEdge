@@ -108,3 +108,9 @@ One behavior worth knowing: a firmware that logs on a slow cadence (the
 KAST board prints every 10 seconds) leaves the buffer empty for the
 first few seconds. An empty `read_telemetry` right after startup is
 normal, not a fault.
+
+Cable-pull resilience is verified on hardware (2026-12-02): unplugging
+the USB cable mid-stream surfaces `serial disconnected, retrying` lines
+in the telemetry window, and replugging captures the full firmware boot
+log (touch init, LVGL, audio path, SD mount) without restarting the
+server.
