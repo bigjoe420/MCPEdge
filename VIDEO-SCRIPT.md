@@ -1,4 +1,4 @@
-# VIDEO-SCRIPT.md — MCPEdge 4-5 Minute Walkthrough Script
+# VIDEO-SCRIPT.md : MCPEdge 4-5 Minute Walkthrough Script
 
 > **SHIPPED DOCUMENT.** Part of the mandatory deliverable bundle
 > (KIMI.md section 2A). Target: YouTube (@joekyser), 4 to 5 minutes
