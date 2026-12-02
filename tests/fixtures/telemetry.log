@@ -1,0 +1,11 @@
+I (1024) main: MCPEdge sim target booted (esp32p4)
+I (1031) temp: sensor=sht31 23.7 C 41.2 %RH
+I (2048) temp: sensor=sht31 23.8 C 41.0 %RH
+I (3112) power: vbus=5.02V vbat=3.94V i=212mA
+I (4096) temp: sensor=sht31 23.9 C 40.8 %RH
+W (5120) i2c: sht31 on bus 0 addr 0x44: no ACK after 3 retries
+W (5124) i2c: marking sht31 offline, last good read 4096 ms ago
+I (6144) power: vbus=5.01V vbat=3.93V i=198mA
+I (7168) net: wifi rssi=-61 dBm snr=31
+I (8192) heap: free=183421 min_free=180112 largest=65536
+I (9216) temp: fallback sensor=internal 24.4 C

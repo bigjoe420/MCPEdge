@@ -1,0 +1,32 @@
+I (16384) main: entering deep sleep test cycle
+I (16512) main: waking on timer, t=+120s
+I (16640) task_wdt: Task watchdog got triggered. The following tasks did not reset the watchdog in time:
+I (16641) task_wdt:  - idle (CPU 0)
+I (16642) task_wdt: Tasks currently running:
+I (16643) task_wdt: CPU 0: uart_rx_task
+abort() was called at pc 0x4008a1c2 on core 0
+
+
+Backtrace: 0x4008a1c2:0x3ffd23b0 0x400d44f6:0x3ffd23d0 0x400d3a18:0x3ffd23f0 0x4008a1c2:0x3ffd2410
+
+ELF file SHA256: 4c3f9e2a8d1b7c60d9e5f3a1b2c4d6e8f0a1b3c5d7e9f1a2b4c6d8e0f2a4b6c8d
+
+Re-entered core dump procedure to handle aborted core dump. This usually indicates a corrupted core dump region or an interrupted earlier core dump.
+
+Guru Meditation Error: Core  0 panic'ed (StoreProhibited). Exception was unhandled.
+
+Core  0 register dump:
+PC      : 0x400d3a18  PS      : 0x00060f30  A0      : 0x800d44f9  A1      : 0x3ffd23f0
+A2      : 0x00000000  A3      : 0x3f403012  A4      : 0x000000ff  A5      : 0x00000001
+A6      : 0x00000000  A7      : 0x00000000  A8      : 0x3ffd2400  A9      : 0x00000004
+A10     : 0x3f403000  A11     : 0x00000014  A12     : 0x00000000  A13     : 0x00000001
+A14     : 0x00000000  A15     : 0x000000ff  SAR     : 0x0000001b  EXCCAUSE: 0x0000001d
+EXCVADDR: 0x00000000  LBEG    : 0x4000c2e0  LEND    : 0x4000c2f6  LCOUNT  : 0x00000000
+
+Backtrace: 0x400d3a15:0x3ffd23f0 0x400d44f6:0x3ffd23d0 0x4008a1bf:0x3ffd23b0
+
+Rebooting...
+ets Jul 29 2019 12:21:46
+
+rst:0xc (SW_CPU_RESET),boot:0x12 (SPI_FAST_FLASH_BOOT)
+I (112) main: MCPEdge sim target booted (esp32p4)
