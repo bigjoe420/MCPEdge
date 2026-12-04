@@ -15,18 +15,39 @@ agent queries the board directly through four tools, and physical
 disconnects show up as reconnect messages in the same telemetry window
 instead of a dead terminal.
 
-## Quickstart (under 2 minutes)
+## Quickstart
 
 The only prerequisite is a Rust toolchain (1.88 or newer). No hardware
-needed.
+needed. Once Rust is installed, the rest takes about 2 minutes.
 
 **1. Install Rust** (skip if `cargo --version` already works in your
-terminal). Download and run rustup from [rustup.rs](https://rustup.rs),
-then open a new terminal and confirm:
+terminal).
+
+Windows:
+
+- Download `rustup-init.exe` from [win.rustup.rs](https://win.rustup.rs/x86_64)
+  and run it. Press Enter when it asks to choose an install option
+  (the default is correct).
+- If it stops with an error about the Microsoft C++ Build Tools, install
+  them first: get [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/),
+  choose the **Desktop development with C++** workload (the download is
+  free), then run `rustup-init.exe` again.
+
+Ubuntu / other Linux:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Then open a **new** terminal (the installer only updates the PATH there)
+and confirm:
 
 ```bash
 cargo --version
 ```
+
+You want it to print `1.88` or newer. If the command is not found, close
+and reopen the terminal once more.
 
 **2. Clone and run:**
 
