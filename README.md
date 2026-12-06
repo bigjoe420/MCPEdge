@@ -49,21 +49,44 @@ cargo --version
 You want it to print `1.88` or newer. If the command is not found, close
 and reopen the terminal once more.
 
-**2. Clone and run:**
+**2. Open a terminal.**
+
+Windows: press the **Windows key**, type `terminal`, press **Enter**. A
+window with a blinking cursor opens. That is the terminal.
+
+Ubuntu: press **Ctrl + Alt + T**.
+
+**3. Get the code.** Easiest way, no git required:
+
+- On this repo's page, click the green **Code** button → **Download ZIP**.
+- Open the ZIP and **Extract All** to somewhere simple, like
+  `C:\MCPEdge-main` (Windows) or your home folder (Linux). The extracted
+  folder is named `MCPEdge-main`.
+- In the terminal, go into that folder:
 
 ```bash
-git clone https://github.com/bigjoe420/MCPEdge.git
-cd mcpedge
+cd C:\MCPEdge-main
+```
+
+(If you already have git and prefer it: `git clone https://github.com/bigjoe420/MCPEdge.git` gives you a `MCPEdge` folder instead; `cd MCPEdge`.)
+
+**4. Run it:**
+
+```bash
 cargo run -- --simulate
 ```
+
+The first run takes a few minutes: cargo downloads the dependencies
+and compiles them. Later runs start in seconds. When it finishes
+compiling, the server sits quietly waiting for an MCP client; that
+silence is normal, it is not frozen.
 
 That starts the MCP server on stdio in simulation mode, replaying
 recorded ESP32-P4 telemetry: temperature and power readings, an I2C
 disconnect warning, and a full Guru Meditation panic with a task
-watchdog backtrace. The first build downloads crates from crates.io;
-on a machine with a warm cargo cache the whole flow from clone to a
-responding server measured about 45 seconds, verified from a clean
-clone. Any MCP client can now call:
+watchdog backtrace. On a machine with a warm cargo cache the whole flow
+from download to a responding server measured about 45 seconds,
+verified from a clean machine. Any MCP client can now call:
 - `list_devices` - what this server is attached to
 - `read_telemetry` - the most recent lines from the rolling window
 - `analyze_crash` - a structured summary of the latest panic
