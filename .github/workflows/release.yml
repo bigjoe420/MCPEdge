@@ -1,0 +1,60 @@
+name: release
+
+# Build prebuilt binaries for every version tag and attach them to the
+# GitHub Release, so the default quickstart is a download, not a
+# toolchain install (see DX-NOTES and the project journals).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            bin: mcpedge.exe
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            bin: mcpedge
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package (zip)
+        if: matrix.archive == 'zip'
+        run: |
+          $name = "mcpedge-${{ github.ref_name }}-${{ matrix.target }}"
+          Compress-Archive -Path "target\release\${{ matrix.bin }}" -DestinationPath "$name.zip"
+          echo "ASSET=$name.zip" >> $env:GITHUB_ENV
+        shell: pwsh
+
+      - name: Package (tar.gz)
+        if: matrix.archive == 'tar.gz'
+        run: |
+          name="mcpedge-${{ github.ref_name }}-${{ matrix.target }}"
+          tar -czf "$name.tar.gz" -C target/release ${{ matrix.bin }}
+          echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ASSET }}
