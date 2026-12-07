@@ -33,6 +33,13 @@ Rules:
 
 ## 2. Friction Log (newest first)
 
+### 2026-12-07 : CI-built Windows exe failed on factory Windows: VCRUNTIME140.dll not found
+- **Observed:** The v0.3.0 release binary ran on every developer machine but popped "The code execution cannot proceed because VCRUNTIME140.dll was not found" on the fresh-VM walkthrough the owner was recording.
+- **Cost:** one broken release (v0.3.0) and a re-tag; the fix itself was minutes.
+- **Root cause:** The MSVC toolchain dynamically links the C runtime by default. Every machine with Visual Studio, Build Tools, or common games already has the runtime DLLs, so local "it works on my box" verification structurally cannot catch this. Only a factory-Windows test can.
+- **Fix:** Build the Windows release with `RUSTFLAGS: -C target-feature=+crt-static` so the runtime is embedded and the .exe is self-contained. Generalized: verify release binaries on a fresh-VM snapshot rig, never on the build machine; the build machine is definitionally contaminated with developer runtime libraries.
+- **Status:** fixed in v0.3.1
+
 ### 2026-12-02 : WebView2 renders ~15% larger than the client area, and input coords follow the DOM, not the raster
 - **Observed:** In the Tauri inspector, the DOM reports vw=1180/sw=1180 (no overflow), yet elements rasterize past the window edge and the right column gets clipped. `webview.set_zoom(1.0)` from Rust is a no-op on this host. Chasing the scale with CSS zoom was non-monotonic (0.93 clipped again, 0.867 worked), and the first CSS iteration blocked ALL JavaScript because the page's own CSP meta (`script-src 'self'`) rejects inline event handlers.
 - **Cost:** well over an hour across build cycles, plus three failed screenshot attempts later: synthetic mouse clicks (SetCursorPos + mouse_event) never reached the WebView2 button, likely because SetForegroundWindow no-ops from a non-interactive shell and WebView2 hit-testing does not track the zoom-scaled raster.
@@ -70,6 +77,7 @@ Rules:
 | 2026-12-02 | ESP32 crash parsing | 30 min | Pin EXCCAUSE table to a captured dump, not ISA docs |
 | 2026-12-02 | rmcp stdio transport | 20 min | Serve blocks by design; verify with tools/mcp_smoke.py |
 | 2026-12-02 | schemars + rmcp-macros | 15 min | Add schemars as a direct dependency |
+| 2026-12-07 | MSVC release linking | 1 broken release | Static-link the C runtime (`-C target-feature=+crt-static`); verify binaries on a fresh VM, never the build machine |
 | 2026-12-02 | WebView2 raster/zoom (Tauri) | 60+ min | `touch src-tauri/build.rs` to re-embed HTML; body zoom 0.867; CSP needs 'unsafe-inline' |
 
 ---
