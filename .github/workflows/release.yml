@@ -38,6 +38,12 @@ jobs:
 
       - name: Build release binary
         run: cargo build --release --locked
+        env:
+          # Embed the MSVC runtime: factory Windows has no
+          # VCRUNTIME140.dll, and a download that then demands a
+          # redistributable install is not a zero-friction quickstart.
+          # Found by the fresh-VM walkthrough 2026-12-07.
+          RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
 
       - name: Package (zip)
         if: matrix.archive == 'zip'
