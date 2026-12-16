@@ -14,10 +14,13 @@ const USAGE: &str = "\
 MCPEdge: MCP server bridging ESP32 USB serial telemetry to AI agents
 
 Usage:
+  mcpedge --demo
   mcpedge --simulate [options]
   mcpedge --port COM3 [--baud 115200] [options]
 
 Options:
+  --demo            Watch the simulated telemetry in your terminal; no
+                    client, no hardware. Ctrl+C to stop.
   --simulate        Replay recorded telemetry; no hardware required
   --port <path>     Serial port (Windows: COM3, Linux: /dev/ttyUSB0)
   --baud <rate>     Baud rate (default 115200)
@@ -28,6 +31,7 @@ Options:
 Environment (flags win): MCPEDGE_PORT, MCPEDGE_BAUD, MCPEDGE_ALLOWLIST";
 
 struct Cli {
+    demo: bool,
     simulate: bool,
     port: Option<String>,
     baud: u32,
@@ -36,6 +40,7 @@ struct Cli {
 }
 
 fn parse_cli() -> anyhow::Result<Cli> {
+    let mut demo = false;
     let mut simulate = false;
     let mut port = std::env::var("MCPEDGE_PORT").ok();
     let mut baud = std::env::var("MCPEDGE_BAUD")
@@ -51,6 +56,7 @@ fn parse_cli() -> anyhow::Result<Cli> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--demo" => demo = true,
             "--simulate" => simulate = true,
             "--port" => {
                 i += 1;
@@ -83,10 +89,11 @@ fn parse_cli() -> anyhow::Result<Cli> {
         i += 1;
     }
 
-    if !simulate && port.is_none() {
-        bail!("no source configured: pass --simulate or --port <path>\n\n{USAGE}");
+    if !demo && !simulate && port.is_none() {
+        bail!("no source configured: pass --demo, --simulate, or --port <path>\n\n{USAGE}");
     }
     Ok(Cli {
+        demo,
         simulate,
         port,
         baud,
@@ -98,6 +105,10 @@ fn parse_cli() -> anyhow::Result<Cli> {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = parse_cli()?;
+
+    if cli.demo {
+        return mcpedge::run_demo().await;
+    }
 
     let kind = if cli.simulate {
         SourceKind::Simulated

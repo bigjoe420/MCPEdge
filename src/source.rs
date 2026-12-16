@@ -110,6 +110,40 @@ pub async fn run_source(
     }
 }
 
+/// Stream the simulated telemetry to stdout for a human reader: no MCP
+/// client, no agent, nothing to install. One replay cycle loops until
+/// Ctrl+C. This is the "see it working in five seconds" path; the
+/// walkthrough showed that a silent stdio server reads as broken to a
+/// person even when it is healthy.
+pub async fn run_demo() -> anyhow::Result<()> {
+    use std::io::Write;
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    let mut emit = |line: &str| -> bool {
+        let ok = writeln!(out, "{line}").and_then(|()| out.flush()).is_ok();
+        ok
+    };
+    loop {
+        for line in SIM_TELEMETRY.lines() {
+            if !emit(line) {
+                return Ok(()); // reader gone (pipe closed): exit quietly
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        // The panic reads better streaming past than dumped at once.
+        for line in SIM_CRASH.lines() {
+            if !emit(line) {
+                return Ok(());
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        if !emit("--- demo cycle complete, replaying (Ctrl+C to stop) ---") {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+    }
+}
+
 async fn run_simulated(
     buffer: TelemetryBuffer,
     mut command_rx: Option<mpsc::Receiver<String>>,

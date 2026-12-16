@@ -29,36 +29,49 @@ time you run the .exe, because the binary is not code-signed. Click
 **More info** → **Run anyway**. This is expected for small open-source
 projects; the source this binary was built from is public in this repo.
 
-**2. Run the simulated board** (no hardware needed):
-
 Open a terminal in the folder where you extracted it. The easy way on
 Windows: open that folder in File Explorer, click the address bar, type
 `cmd`, press Enter. A terminal opens already sitting in the right
-folder. Then:
+folder.
+
+**2. See it working** (no hardware, no client, nothing to install):
+
+```bash
+mcpedge.exe --demo
+```
+
+(Leave off `.exe` on Linux.) Your terminal streams the recorded
+ESP32-P4 telemetry: temperature and power readings, an I2C disconnect
+warning, then a full Guru Meditation panic with a task watchdog
+backtrace, looping until you press Ctrl+C.
+
+**3. Run it as a server** so an AI agent can use it:
 
 ```bash
 mcpedge.exe --simulate
 ```
 
-(Leave off `.exe` on Linux.) The first printout is a copyright notice,
-then it goes quiet: that silence is the server waiting for an MCP
-client. It is not frozen.
-
-That starts the MCP server on stdio in simulation mode, replaying
-recorded ESP32-P4 telemetry: temperature and power readings, an I2C
-disconnect warning, and a full Guru Meditation panic with a task
-watchdog backtrace. Any MCP client can now call:
+It goes quiet: that silence is the server waiting for an MCP client. It
+is not frozen. Any MCP client can now call:
 - `list_devices` - what this server is attached to
 - `read_telemetry` - the most recent lines from the rolling window
 - `analyze_crash` - a structured summary of the latest panic
 - `send_command` - write a command, gated by `--allow-write` and an allowlist
 
-**3. Poke it from the command line** with the MCP Inspector (this one
+To poke it from the command line yourself, the MCP Inspector (this one
 step needs Node.js):
 
 ```bash
 npx @modelcontextprotocol/inspector mcpedge.exe -- --simulate
 ```
+
+**Rather have a window than a terminal?** The same release page has the
+**MCPEdge Inspector** installer (Windows `.exe`): a desktop app that
+streams the telemetry, analyzes crashes, and sends allowlisted
+commands, no terminal and no Node.js. Install it like any Windows app,
+then run `MCPEdge Inspector` from the Start menu. It defaults to
+simulation mode; real hardware is under Settings or the same flags as
+the server.
 
 ## Building from source
 
@@ -170,7 +183,10 @@ the fields it found. See `docs/ARCHITECTURE.md` for the module map.
 
 If you want a window instead of wiring the server into an agent right
 away, there is a desktop inspector (Tauri v2) that wraps the same four
-tools:
+tools. **Users:** install it from the
+[latest release](https://github.com/bigjoe420/MCPEdge/releases/latest)
+(Windows `.exe`, like any app) and run MCPEdge Inspector from the Start
+menu. **Developers building from source:**
 
 ```bash
 cd src-tauri

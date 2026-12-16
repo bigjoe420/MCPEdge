@@ -6,4 +6,4 @@ pub mod server;
 pub mod source;
 
 pub use server::MCPEdgeServer;
-pub use source::{SourceConfig, SourceKind, TelemetryBuffer, run_source};
+pub use source::{SourceConfig, SourceKind, TelemetryBuffer, run_demo, run_source};

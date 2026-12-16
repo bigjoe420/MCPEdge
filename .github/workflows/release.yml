@@ -64,3 +64,31 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.ASSET }}
+
+  inspector:
+    # The desktop app as a one-click installer: the user-facing product
+    # needs no terminal and no Node.js. NSIS chosen over MSI so the
+    # unsigned-file SmartScreen note in the README applies uniformly.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --locked
+
+      - name: Build inspector installer (NSIS)
+        working-directory: src-tauri
+        run: cargo tauri build --bundles nsis
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+
+      - name: Attach installer to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: src-tauri/target/release/bundle/nsis/*.exe
